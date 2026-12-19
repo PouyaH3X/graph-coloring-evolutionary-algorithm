@@ -13,6 +13,7 @@ class Evalute_Fitness:
         alpha: float,
         beta: float,
         gamma: float = 0.0,
+        normalize_conflicts: bool = True,
     ) -> None:
         self.m_g = np.asarray(m_g)
         self.nodes = nodes
@@ -20,6 +21,10 @@ class Evalute_Fitness:
         self.alpha = alpha
         self.beta = beta
         self.gamma = gamma
+        # False: each conflict costs alpha, so (with alpha > beta + gamma) any
+        # conflict outweighs any number of registers or spills. True: conflicts
+        # are divided by the maximum possible edge count n(n-1)/2.
+        self.normalize_conflicts = normalize_conflicts
         # Each edge once, as (i, j) with i < j.
         self._edges_i, self._edges_j = np.nonzero(np.triu(self.m_g, k=1))
 
@@ -47,7 +52,8 @@ class Evalute_Fitness:
         if self.nodes <= 1:
             # No edges and nothing to normalise: one color, no conflicts.
             return self.gamma * self._of3(ch)
-        OF1 = self.alpha * (self._of1(ch)/self.max_edges)
+        conflicts = self._of1(ch)
+        OF1 = self.alpha * (conflicts/self.max_edges if self.normalize_conflicts else conflicts)
         OF2 = self.beta * ((max(self._of2(ch), 1) - 1)/(self.nodes-1))
         OF3 = self.gamma * (self._of3(ch)/self.nodes)
         return OF1+OF2+OF3

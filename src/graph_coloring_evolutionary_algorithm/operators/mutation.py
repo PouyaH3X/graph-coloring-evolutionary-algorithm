@@ -34,6 +34,24 @@ def conflict_mutation(
     return child
 
 
+def merge_mutation(ch, m_g: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Empty one register: pick a used register at random and move each of its
+    variables to the remaining register used by the fewest of its neighbours.
+    This is how the number of registers goes down; single-gene mutation rarely
+    gets there. Unchanged if fewer than two registers are in use."""
+    child = np.array(ch, copy=True)
+    used = np.unique(child[child != 0])
+    if used.size < 2:
+        return child
+    removed = rng.choice(used)
+    others = used[used != removed]
+    for v in rng.permutation(np.flatnonzero(child == removed)):
+        neighbour_colors = child[np.nonzero(m_g[v])[0]]
+        clashes = np.array([np.count_nonzero(neighbour_colors == c) for c in others])
+        child[v] = rng.choice(others[clashes == clashes.min()])
+    return child
+
+
 def conflicting_vertices(ch, m_g: np.ndarray) -> np.ndarray:
     """Vertices (not in R0) with at least one neighbour of the same color."""
     ch = np.asarray(ch)
