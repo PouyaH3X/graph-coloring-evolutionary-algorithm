@@ -76,3 +76,82 @@ def test_conflict_mutation_never_increases_conflicts(disconnected_matrix, seed):
     child = conflict_mutation(ch, disconnected_matrix, 2, rng)
 
     assert conflicting_vertices(child, disconnected_matrix).size < 4
+
+
+# merge_mutation
+
+def _path_matrix():
+    # V1-V2-V3-V4-V5 path: 2-colourable, so merging never forces a clash here
+    m_g = np.zeros((5, 5), dtype=int)
+    for i in range(4):
+        m_g[i, i + 1] = m_g[i + 1, i] = 1
+    return m_g
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_merge_reduces_used_registers_by_one(seed):
+    from graph_coloring_evolutionary_algorithm.operators.mutation import merge_mutation
+
+    ch = np.array([1, 2, 3, 4, 5])
+
+    child = merge_mutation(ch, _path_matrix(), np.random.default_rng(seed))
+
+    assert len(set(child.tolist())) == 4
+
+
+@pytest.mark.parametrize("ch", [[1, 1, 1, 1, 1], [3, 3, 3, 3, 3], [0, 0, 0, 0, 0], [0, 2, 0, 2, 2]])
+def test_merge_unchanged_with_fewer_than_two_registers(ch):
+    from graph_coloring_evolutionary_algorithm.operators.mutation import merge_mutation
+
+    ch = np.array(ch)
+
+    child = merge_mutation(ch, _path_matrix(), np.random.default_rng(0))
+
+    assert np.array_equal(child, ch)
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_merge_does_not_touch_spilled_genes(seed):
+    from graph_coloring_evolutionary_algorithm.operators.mutation import merge_mutation
+
+    ch = np.array([1, 0, 2, 0, 3])
+
+    child = merge_mutation(ch, _path_matrix(), np.random.default_rng(seed))
+
+    assert np.array_equal(child == 0, ch == 0)
+    assert len(set(child[child != 0].tolist())) == 2
+
+
+def test_merge_does_not_modify_input():
+    from graph_coloring_evolutionary_algorithm.operators.mutation import merge_mutation
+
+    ch = np.array([1, 2, 3, 1, 2])
+    original = ch.copy()
+
+    child = merge_mutation(ch, _path_matrix(), np.random.default_rng(0))
+
+    assert np.array_equal(ch, original)
+    assert child is not ch
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_merge_values_stay_among_used_registers(seed):
+    from graph_coloring_evolutionary_algorithm.operators.mutation import merge_mutation
+
+    ch = np.array([2, 4, 2, 7, 4])
+
+    child = merge_mutation(ch, _path_matrix(), np.random.default_rng(seed))
+
+    assert set(child.tolist()) <= {2, 4, 7}
+
+
+def test_merge_prefers_register_without_clash():
+    from graph_coloring_evolutionary_algorithm.operators.mutation import merge_mutation
+
+    # only two registers in use: merging leaves a single one
+    m_g = _path_matrix()
+    ch = np.array([1, 2, 1, 2, 1])
+
+    child = merge_mutation(ch, m_g, np.random.default_rng(0))
+
+    assert len(set(child.tolist())) == 1
