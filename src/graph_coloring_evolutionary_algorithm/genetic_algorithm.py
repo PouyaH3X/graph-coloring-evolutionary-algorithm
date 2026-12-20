@@ -19,7 +19,7 @@ from graph_coloring_evolutionary_algorithm.results import AllocationResult
 def run_ga(
     m_g: np.ndarray,
     m: int,
-    config: GAConfig = GAConfig(),
+    config: GAConfig | None = None,
     allow_spill: bool = False,
     rng: np.random.Generator | None = None,
 ) -> AllocationResult:
@@ -31,6 +31,7 @@ def run_ga(
     The returned chromosome is the best valid one found (fewest spilled, then
     fewest registers); if none was valid, the one with the best fitness.
     """
+    config = config if config is not None else GAConfig()
     m_g = np.asarray(m_g)
     n = m_g.shape[0]
     rng = rng if rng is not None else np.random.default_rng(config.seed)

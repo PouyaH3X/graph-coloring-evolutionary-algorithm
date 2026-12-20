@@ -1,8 +1,6 @@
 import pytest
 
-from graph_coloring_evolutionary_algorithm.fitness import (
-    Evalute_Fitness
-)
+from graph_coloring_evolutionary_algorithm.fitness import Evalute_Fitness
 
 
 @pytest.fixture
