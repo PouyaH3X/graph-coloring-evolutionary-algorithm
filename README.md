@@ -57,6 +57,10 @@ m = 2 (spilling to R0 allowed): NO without spilling; valid with 1 spilled variab
   Spilled variables: V4
 ```
 
+In a terminal the output is shown as colored panels: a YES / NO / SPILL badge, a table of variable, live range and
+register, and a bar per live range over the code lines in the register's color, plus a progress bar while the GA runs.
+When the output is piped or redirected, it is the plain text above. `--plain` forces plain text in a terminal.
+
 Options (all have defaults; see `uv run graph-coloring --help`):
 
 | Option | Meaning |
@@ -65,6 +69,7 @@ Options (all have defaults; see `uv run graph-coloring --help`):
 | `--spill` | Extra 2: when the answer is No, run again with register R0, where a variable is left out of the allocation |
 | `--plot DIR` | Extra 1: save the live ranges and interference graph colored by register, and the convergence plot (best and mean fitness and objective per generation) |
 | `--json` | machine-readable output |
+| `--plain` | plain text even in a terminal |
 | `--seed N` | reproducible run |
 | `--population-size`, `--generations`, `--stall-generations`, `--selection {tournament,fps}`, `--tournament-size`, `--crossover {uniform,one_point}`, `--crossover-rate`, `--mutation-rate`, `--conflict-mutation-rate`, `--merge-mutation-rate`, `--elitism`, `--alpha`, `--beta`, `--gamma` | GA parameters |
 
@@ -115,6 +120,7 @@ src/graph_coloring_evolutionary_algorithm/
   metrics.py            per-generation history (for the convergence plot)
   results.py            AllocationResult
   io/solution.py        text and JSON output
+  io/pretty.py          colored terminal output (rich)
   visualization.py      plots (Extra 1)
   cli.py                command line
 tests/unit, tests/integration

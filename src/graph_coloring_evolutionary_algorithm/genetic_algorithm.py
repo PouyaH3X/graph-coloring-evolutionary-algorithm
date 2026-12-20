@@ -1,5 +1,7 @@
 """Generational GA with elitism for register allocation as graph coloring."""
 
+from collections.abc import Callable
+
 import numpy as np
 
 from graph_coloring_evolutionary_algorithm.config import GAConfig
@@ -22,6 +24,7 @@ def run_ga(
     config: GAConfig | None = None,
     allow_spill: bool = False,
     rng: np.random.Generator | None = None,
+    on_generation: Callable[[int, History], None] | None = None,
 ) -> AllocationResult:
     """Search for a coloring of `m_g` with registers 1..m.
 
@@ -55,6 +58,8 @@ def run_ga(
         objectives = np.array([evaluator.objective(ch) for ch in population])
         fitnesses = 1.0 / (objectives + 1.0)
         history.record(fitnesses, objectives)
+        if on_generation is not None:
+            on_generation(generation, history)
 
         improved = False
         for ch, fit in zip(population, fitnesses):

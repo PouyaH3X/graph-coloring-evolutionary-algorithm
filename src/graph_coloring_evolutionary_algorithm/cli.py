@@ -28,6 +28,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--spill", action="store_true",
                    help="when the answer is No, also run with R0 for spilled variables (Extra 2)")
     p.add_argument("--json", action="store_true", help="print JSON instead of text")
+    p.add_argument("--plain", action="store_true",
+                   help="plain text even in a terminal (colored tables are used only when "
+                        "printing to a terminal)")
     p.add_argument("--plot", metavar="DIR", help="save figures (Extra 1) in DIR")
     for f in dataclasses.fields(GAConfig):
         opt = "--" + f.name.replace("_", "-")
@@ -83,12 +86,30 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {e}", file=sys.stderr)
         return 2
 
+    pretty = not args.json and not args.plain and sys.stdout.isatty()
+    if pretty:
+        from rich.console import Console
+
+        from graph_coloring_evolutionary_algorithm.io import pretty as fancy
+
+        console = Console()
+        console.print(fancy.render_problem(problem, m_g, config, registers))
+
+    def solve(m: int, allow_spill: bool) -> AllocationResult:
+        if not pretty:
+            return run_ga(m_g, m, config, allow_spill=allow_spill)
+        label = f"m = {m}" + (" with R0" if allow_spill else "")
+        with fancy.ga_progress(console, label, config.generations) as on_generation:
+            result = run_ga(m_g, m, config, allow_spill=allow_spill, on_generation=on_generation)
+        console.print(fancy.render_result(result, problem))
+        return result
+
     results: list[AllocationResult] = []
     for m in registers:
-        result = run_ga(m_g, m, config)
+        result = solve(m, allow_spill=False)
         results.append(result)
         if args.spill and not result.success:
-            results.append(run_ga(m_g, m, config, allow_spill=True))
+            results.append(solve(m, allow_spill=True))
 
     if args.plot:
         try:
@@ -100,6 +121,6 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.json:
         print(json.dumps([to_dict(r, problem) for r in results], indent=2))
-    else:
+    elif not pretty:
         print("\n\n".join(format_result(r, problem) for r in results))
     return 0
