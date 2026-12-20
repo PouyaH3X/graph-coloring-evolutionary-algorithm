@@ -22,7 +22,9 @@ def build_parser() -> argparse.ArgumentParser:
         prog="graph-coloring",
         description="Register allocation as graph coloring, solved with a genetic algorithm.",
     )
-    p.add_argument("input", help="problem file (L, n, V1..Vn live ranges, m)")
+    p.add_argument("input", nargs="?",
+                   help="problem file (L, n, V1..Vn live ranges, m); "
+                        "leave out to enter the problem interactively")
     p.add_argument("--m", action="append", metavar="M",
                    help="register count(s) overriding the file; repeat or comma-separate")
     p.add_argument("--spill", action="store_true",
@@ -79,20 +81,53 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         config = GAConfig(**{f.name: getattr(args, f.name) for f in dataclasses.fields(GAConfig)})
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+
+    if args.input is None:
+        if not sys.stdin.isatty():
+            print("error: no input file given (run in a terminal for interactive mode)",
+                  file=sys.stderr)
+            return 2
+        from graph_coloring_evolutionary_algorithm.interactive import run_interactive
+
+        return run_interactive(config)
+
+    try:
         problem = read_problem(args.input)
         registers = _parse_m(args.m) if args.m else problem.registers
-        m_g = interference_matrix(problem.live_ranges)
     except (ValueError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 
     pretty = not args.json and not args.plain and sys.stdout.isatty()
+    return solve_and_report(
+        problem, registers, config, spill=args.spill, plot_dir=args.plot,
+        as_json=args.json, pretty=pretty,
+    )
+
+
+def solve_and_report(
+    problem: Problem,
+    registers: list[int],
+    config: GAConfig,
+    *,
+    spill: bool = False,
+    plot_dir: str | Path | None = None,
+    as_json: bool = False,
+    pretty: bool = False,
+    console=None,
+) -> int:
+    """Run the GA for each m (and with R0 for each No if `spill`), print the
+    results and save plots. Returns the exit code."""
+    m_g = interference_matrix(problem.live_ranges)
     if pretty:
         from rich.console import Console
 
         from graph_coloring_evolutionary_algorithm.io import pretty as fancy
 
-        console = Console()
+        console = console if console is not None else Console()
         console.print(fancy.render_problem(problem, m_g, config, registers))
 
     def solve(m: int, allow_spill: bool) -> AllocationResult:
@@ -108,18 +143,20 @@ def main(argv: list[str] | None = None) -> int:
     for m in registers:
         result = solve(m, allow_spill=False)
         results.append(result)
-        if args.spill and not result.success:
+        if spill and not result.success:
             results.append(solve(m, allow_spill=True))
 
-    if args.plot:
+    if plot_dir:
         try:
             for r in results:
-                _plot(problem, m_g, r, Path(args.plot))
+                _plot(problem, m_g, r, Path(plot_dir))
         except ImportError as e:
             print(f"error: plotting unavailable ({e})", file=sys.stderr)
             return 2
+        if pretty:
+            console.print(f"[dim]Plots saved in {plot_dir}/[/]")
 
-    if args.json:
+    if as_json:
         print(json.dumps([to_dict(r, problem) for r in results], indent=2))
     elif not pretty:
         print("\n\n".join(format_result(r, problem) for r in results))

@@ -31,6 +31,17 @@ V4: 3..6
 m: 3, m: 2
 ```
 
+Or run it without a file for interactive mode:
+
+```sh
+uv run graph-coloring
+```
+
+It asks whether to load a file (the samples are listed) or to type the problem in (L, n, each live range as `F..E`,
+then m), whether to retry with R0 when the answer is No, whether to change the GA settings, and where to save plots.
+Then it shows the results and offers to solve another problem. Invalid answers are explained and asked again;
+Ctrl+C quits.
+
 Two live ranges overlap if `Fa < Eb` and `Fb < Ea`; ranges that only share an endpoint do not. Several `m` values are
 solved one after the other.
 
@@ -123,6 +134,7 @@ src/graph_coloring_evolutionary_algorithm/
   io/pretty.py          colored terminal output (rich)
   visualization.py      plots (Extra 1)
   cli.py                command line
+  interactive.py        interactive mode (no input file)
 tests/unit, tests/integration
 examples/               the four sample inputs from the course
 ```
