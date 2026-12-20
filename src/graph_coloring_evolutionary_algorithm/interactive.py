@@ -41,7 +41,9 @@ def run_interactive(
             spill = ask.confirm("If a value of m fails, retry with register R0 (spill)?", True)
             if ask.confirm("Change the GA settings?", False):
                 config = _ask_config(ask, config)
-            plot_dir = ask.text("Folder to save plots in (empty = no plots)", "") or None
+            plot_dir = None
+            if ask.confirm("Save plots (live ranges, graph, convergence)?", False):
+                plot_dir = ask.text("  Folder", "plots")
 
             console.print()
             solve_and_report(problem, registers, config, spill=spill, plot_dir=plot_dir,

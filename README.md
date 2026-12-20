@@ -38,9 +38,12 @@ uv run graph-coloring
 ```
 
 It asks for an input file (the samples are listed; Enter takes the first) or `type` to enter the problem by hand (L, n, each live range as `F..E`,
-then m), whether to retry with R0 when the answer is No, whether to change the GA settings, and where to save plots.
+then m), whether to retry with R0 when the answer is No, whether to change the GA settings, and whether to save plots (and where).
 Then it shows the results and offers to solve another problem. Invalid answers are explained and asked again;
 Ctrl+C quits.
+
+These questions are the interactive form of the options below: with an input file on the command line nothing is
+asked, and R0 (`--spill`), plots (`--plot DIR`) and GA settings come from the options and their defaults.
 
 Two live ranges overlap if `Fa < Eb` and `Fb < Ea`; ranges that only share an endpoint do not. Several `m` values are
 solved one after the other.

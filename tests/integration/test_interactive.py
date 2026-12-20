@@ -75,7 +75,7 @@ def test_invalid_ga_settings_are_asked_again():
 
 
 def test_plots_are_saved(tmp_path):
-    code, _ = _run([str(EXAMPLES / "input4.txt"), "3", "n", "n", str(tmp_path), "n"])
+    code, _ = _run([str(EXAMPLES / "input4.txt"), "3", "n", "n", "y", str(tmp_path), "n"])
 
     assert code == 0
     assert {p.name for p in tmp_path.iterdir()} == {
@@ -131,3 +131,12 @@ def test_empty_answer_loads_the_first_sample(monkeypatch):
 
     assert code == 0
     assert "Code lines (L)     20" in out  # examples/input1.txt
+
+
+def test_answering_no_to_plots_saves_nothing(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    code, _ = _run([str(EXAMPLES / "input3.txt"), "", "n", "n", "n", "n"])
+
+    assert code == 0
+    assert list(tmp_path.iterdir()) == []
