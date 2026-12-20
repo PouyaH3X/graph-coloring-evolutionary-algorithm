@@ -37,7 +37,7 @@ Or run it without a file for interactive mode:
 uv run graph-coloring
 ```
 
-It asks whether to load a file (the samples are listed) or to type the problem in (L, n, each live range as `F..E`,
+It asks for an input file (the samples are listed; Enter takes the first) or `type` to enter the problem by hand (L, n, each live range as `F..E`,
 then m), whether to retry with R0 when the answer is No, whether to change the GA settings, and where to save plots.
 Then it shows the results and offers to solve another problem. Invalid answers are explained and asked again;
 Ctrl+C quits.

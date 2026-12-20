@@ -55,13 +55,24 @@ def run_interactive(
 
 
 def _ask_problem(ask: _Asker, console: Console) -> Problem:
-    source = ask.choice("Load the problem from a file or type it in?", ["file", "type"], "file")
-    if source == "file":
-        samples = sorted(_EXAMPLES.glob("*.txt")) if _EXAMPLES.is_dir() else []
-        if samples:
-            console.print("[dim]Samples: " + ", ".join(str(p) for p in samples) + "[/]")
-        default = str(samples[-1]) if samples else None
-        return ask.until_valid("Input file", lambda path: read_problem(path), default)
+    samples = sorted(_EXAMPLES.glob("*.txt")) if _EXAMPLES.is_dir() else []
+    if samples:
+        console.print("[dim]Samples: " + ", ".join(str(p) for p in samples) + "[/]")
+
+    def load(answer: str) -> Problem | None:
+        answer = answer.strip()
+        if answer.lower() in ("type", "t"):
+            return None  # typed in below
+        if answer.lower() == "file":  # older wording of this prompt
+            raise ValueError("enter the path of the file, e.g. examples/input1.txt")
+        return read_problem(answer)
+
+    problem = ask.until_valid(
+        "Input file (or [bold]type[/] to enter the problem by hand)", load,
+        str(samples[0]) if samples else None,
+    )
+    if problem is not None:
+        return problem
 
     lines = ask.int("Number of code lines L", minimum=2)
     n = ask.int("Number of variables n", minimum=1)

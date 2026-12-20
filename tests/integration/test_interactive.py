@@ -47,7 +47,7 @@ def test_invalid_answers_are_asked_again():
 
 
 def test_file_mode_uses_the_file_and_its_m_values():
-    code, out = _run(["file", "does-not-exist.txt", str(EXAMPLES / "input2.txt"), "", "n", "n", "", "n"])
+    code, out = _run(["does-not-exist.txt", str(EXAMPLES / "input2.txt"), "", "n", "n", "", "n"])
 
     assert code == 0
     assert "No such file" in out
@@ -57,7 +57,7 @@ def test_file_mode_uses_the_file_and_its_m_values():
 def test_changed_ga_settings_are_used():
     settings = ["30", "20", "10", "one_point", "0.8", "0.1", "0.5", "0.1",
                 "fps", "2", "1", "0.8", "0.2", "0.3", "5"]
-    code, out = _run(["file", str(EXAMPLES / "input1.txt"), "", "n", "y", *settings, "", "n"])
+    code, out = _run([str(EXAMPLES / "input1.txt"), "", "n", "y", *settings, "", "n"])
 
     assert code == 0
     assert "population 30, up to 20 generations, fps selection, one_point crossover, seed 5" in out
@@ -67,7 +67,7 @@ def test_invalid_ga_settings_are_asked_again():
     bad = ["60", "300", "80", "uniform", "0.9", "0.05", "0.5", "0.1",
            "tournament", "3", "60", "0.8", "0.2", "0.3", "1"]   # elitism 60 >= population
     good = [*bad[:10], "2", *bad[11:]]
-    code, out = _run(["file", str(EXAMPLES / "input3.txt"), "", "n", "y", *bad, *good, "", "n"])
+    code, out = _run([str(EXAMPLES / "input3.txt"), "", "n", "y", *bad, *good, "", "n"])
 
     assert code == 0
     assert "elitism" in out and "please enter the settings again" in out
@@ -75,7 +75,7 @@ def test_invalid_ga_settings_are_asked_again():
 
 
 def test_plots_are_saved(tmp_path):
-    code, _ = _run(["file", str(EXAMPLES / "input4.txt"), "3", "n", "n", str(tmp_path), "n"])
+    code, _ = _run([str(EXAMPLES / "input4.txt"), "3", "n", "n", str(tmp_path), "n"])
 
     assert code == 0
     assert {p.name for p in tmp_path.iterdir()} == {
@@ -84,7 +84,7 @@ def test_plots_are_saved(tmp_path):
 
 
 def test_solve_another_problem_loops():
-    one = ["file", str(EXAMPLES / "input3.txt"), "", "n", "n", ""]
+    one = [str(EXAMPLES / "input3.txt"), "", "n", "n", ""]
     code, out = _run([*one, "y", *one, "n"])
 
     assert code == 0
@@ -115,3 +115,19 @@ def test_running_out_of_answers_quits_instead_of_looping():
     code, out = _run(["type", "8"])  # input ends while asking for n
 
     assert code == 0 and "Bye." in out
+
+
+def test_typing_file_asks_for_the_path_instead():
+    code, out = _run(["file", str(EXAMPLES / "input3.txt"), "", "n", "n", "", "n"])
+
+    assert code == 0
+    assert "enter the path of the file" in out and "YES" in out
+
+
+def test_empty_answer_loads_the_first_sample(monkeypatch):
+    monkeypatch.chdir(EXAMPLES.parent)
+
+    code, out = _run(["", "", "n", "n", "", "n"])
+
+    assert code == 0
+    assert "Code lines (L)     20" in out  # examples/input1.txt
