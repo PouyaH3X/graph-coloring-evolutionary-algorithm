@@ -8,3 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Plot and run output (the folder itself is kept)
+outputs/*
+!outputs/.gitkeep

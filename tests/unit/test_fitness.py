@@ -197,3 +197,26 @@ def test_invalid_chromosome_length(
 ):
     with pytest.raises(ValueError):
         empty_graph_evaluator.objective(chromosome)
+
+
+# Spill (register R0 = color 0) Tests
+
+
+def test_spilled_vertices_are_never_in_conflict(fitness_evaluator):
+    assert fitness_evaluator._of1(np.array([0, 0, 1])) == 0
+
+
+def test_spilled_vertices_do_not_count_as_colors(fitness_evaluator):
+    assert fitness_evaluator._of2(np.array([0, 1, 2])) == 2
+
+
+def test_spill_count(fitness_evaluator):
+    assert fitness_evaluator._of3(np.array([0, 0, 1])) == 2
+
+
+def test_spill_penalty_added_to_objective(triangle_matrix):
+    from graph_coloring_evolutionary_algorithm.fitness import Evalute_Fitness
+
+    evaluator = Evalute_Fitness(triangle_matrix, 3, alpha=0.8, beta=0.2, gamma=0.3)
+    # 0 conflicts, 2 colors -> 0.2 * 1/2; 1 of 3 spilled -> 0.3 * 1/3
+    assert evaluator.objective(np.array([0, 1, 2])) == pytest.approx(0.2)

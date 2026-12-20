@@ -6,7 +6,6 @@ from graph_coloring_evolutionary_algorithm.initialization import (
     init_population,
 )
 
-
 # Valid Test Cases
 
 VALID_CASES = [

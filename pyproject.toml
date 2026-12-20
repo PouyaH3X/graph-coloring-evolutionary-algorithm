@@ -1,15 +1,16 @@
 [project]
 name = "graph-coloring-evolutionary-algorithm"
 version = "0.1.0"
-description = "Add your description here"
+description = "Register allocation by graph coloring with a genetic algorithm"
 readme = "README.md"
 authors = [
     { name = "PouyaH3X", email = "darkblue1383@gmail.com" }
 ]
-requires-python = ">=3.15.3"
+requires-python = ">=3.14"
 dependencies = [
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
+    "rich>=15.0.0",
 ]
 
 [project.scripts]
@@ -24,3 +25,7 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
