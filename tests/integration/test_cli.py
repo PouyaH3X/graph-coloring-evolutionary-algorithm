@@ -3,7 +3,7 @@ from pathlib import Path
 
 from graph_coloring_evolutionary_algorithm.cli import main
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
+EXAMPLES = Path(__file__).resolve().parents[2] / "docs" / "examples"
 
 
 def run(capsys, name, *args):

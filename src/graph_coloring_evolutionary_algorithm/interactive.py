@@ -17,7 +17,7 @@ from graph_coloring_evolutionary_algorithm.io.input_file import Problem, read_pr
 
 _RANGE = re.compile(r"^\s*(\d+)\s*\.\.\s*(\d+)\s*$")
 _CHOICES = {"crossover": ["uniform", "one_point"], "selection": ["tournament", "fps"]}
-_EXAMPLES = Path("examples")
+_EXAMPLES = Path("docs/examples")
 
 
 def run_interactive(
@@ -43,7 +43,7 @@ def run_interactive(
                 config = _ask_config(ask, config)
             plot_dir = None
             if ask.confirm("Save plots (live ranges, graph, convergence)?", False):
-                plot_dir = ask.text("  Folder", "plots")
+                plot_dir = ask.text("  Folder", "outputs")
 
             console.print()
             solve_and_report(problem, registers, config, spill=spill, plot_dir=plot_dir,
@@ -66,7 +66,7 @@ def _ask_problem(ask: _Asker, console: Console) -> Problem:
         if answer.lower() in ("type", "t"):
             return None  # typed in below
         if answer.lower() == "file":  # older wording of this prompt
-            raise ValueError("enter the path of the file, e.g. examples/input1.txt")
+            raise ValueError("enter the path of the file, e.g. docs/examples/input1.txt")
         return read_problem(answer)
 
     problem = ask.until_valid(

@@ -1,6 +1,6 @@
 # Project definition: register allocation via graph coloring (evolutionary algorithm)
 
-English transcription of the course PDFs in `docs/project definition/`:
+English transcription of the course PDFs in `docs/assignment/`:
 `پروژه درسی.pdf` (definition) and `ورودی_های نمونه پروژه درسی.pdf` (sample inputs).
 The "Expected results" table and the "Notes for implementation" section are our own additions, not part of the PDFs.
 

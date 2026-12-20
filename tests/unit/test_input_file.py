@@ -7,7 +7,7 @@ from graph_coloring_evolutionary_algorithm.io.input_file import (
     read_problem,
 )
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
+EXAMPLES = Path(__file__).resolve().parents[2] / "docs" / "examples"
 
 
 def test_read_sample_input_1():

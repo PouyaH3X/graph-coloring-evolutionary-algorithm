@@ -9,7 +9,7 @@ from graph_coloring_evolutionary_algorithm.genetic_algorithm import run_ga
 from graph_coloring_evolutionary_algorithm.graph import interference_matrix
 from graph_coloring_evolutionary_algorithm.io.input_file import read_problem
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
+EXAMPLES = Path(__file__).resolve().parents[2] / "docs" / "examples"
 SEEDS = (0, 1, 2)
 
 

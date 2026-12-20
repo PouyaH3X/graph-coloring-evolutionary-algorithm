@@ -5,7 +5,7 @@ code lines `Fi..Ei`. Variables that are live at the same time need different reg
 possible should be used. Each variable is a vertex, overlapping live ranges are edges, registers are colors, and a
 genetic algorithm searches for a coloring.
 
-Full spec: [`docs/project definition/project-definition.md`](docs/project%20definition/project-definition.md)
+Full spec: [`docs/assignment/project-definition.md`](docs/assignment/project-definition.md)
 (English transcription of the course PDFs in the same folder).
 
 ## Setup
@@ -19,7 +19,7 @@ uv run pytest
 
 ## Usage
 
-Input file, in the format of the course's sample inputs (`examples/input1..4.txt`):
+Input file, in the format of the course's sample inputs (`docs/examples/input1..4.txt`):
 
 ```text
 L: 8
@@ -49,7 +49,7 @@ Two live ranges overlap if `Fa < Eb` and `Fb < Ea`; ranges that only share an en
 solved one after the other.
 
 ```sh
-uv run graph-coloring examples/input4.txt --seed 1 --spill
+uv run graph-coloring docs/examples/input4.txt --seed 1 --spill
 ```
 
 ```text
@@ -139,5 +139,5 @@ src/graph_coloring_evolutionary_algorithm/
   cli.py                command line
   interactive.py        interactive mode (no input file)
 tests/unit, tests/integration
-examples/               the four sample inputs from the course
+docs/examples/          the four sample inputs from the course
 ```

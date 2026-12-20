@@ -8,7 +8,7 @@ from graph_coloring_evolutionary_algorithm.cli import main
 from graph_coloring_evolutionary_algorithm.config import GAConfig
 from graph_coloring_evolutionary_algorithm.interactive import run_interactive
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
+EXAMPLES = Path(__file__).resolve().parents[2] / "docs" / "examples"
 
 
 def _run(answers: list[str], config: GAConfig | None = None) -> tuple[int, str]:
@@ -125,12 +125,12 @@ def test_typing_file_asks_for_the_path_instead():
 
 
 def test_empty_answer_loads_the_first_sample(monkeypatch):
-    monkeypatch.chdir(EXAMPLES.parent)
+    monkeypatch.chdir(EXAMPLES.parents[1])  # repo root
 
     code, out = _run(["", "", "n", "n", "", "n"])
 
     assert code == 0
-    assert "Code lines (L)     20" in out  # examples/input1.txt
+    assert "Code lines (L)     20" in out  # docs/examples/input1.txt
 
 
 def test_answering_no_to_plots_saves_nothing(tmp_path, monkeypatch):
