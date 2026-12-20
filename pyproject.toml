@@ -1,7 +1,7 @@
 [project]
 name = "graph-coloring-evolutionary-algorithm"
 version = "0.1.0"
-description = "Add your description here"
+description = "Register allocation by graph coloring with a genetic algorithm"
 readme = "README.md"
 authors = [
     { name = "PouyaH3X", email = "darkblue1383@gmail.com" }
