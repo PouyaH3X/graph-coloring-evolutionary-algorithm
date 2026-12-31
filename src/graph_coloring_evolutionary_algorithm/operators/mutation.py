@@ -28,7 +28,7 @@ def conflict_mutation(
         return child
     v = rng.choice(conflicting)
     neighbour_colors = child[np.nonzero(m_g[v])[0]]
-    counts = np.bincount(neighbour_colors, minlength=max_color + 1)[1:max_color + 1]
+    counts = np.bincount(neighbour_colors, minlength=max_color + 1)[1 : max_color + 1]
     best = np.flatnonzero(counts == counts.min()) + 1
     child[v] = rng.choice(best)
     return child
@@ -40,15 +40,31 @@ def merge_mutation(ch, m_g: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     This is how the number of registers goes down; single-gene mutation rarely
     gets there. Unchanged if fewer than two registers are in use."""
     child = np.array(ch, copy=True)
+
     used = np.unique(child[child != 0])
+
     if used.size < 2:
         return child
+
     removed = rng.choice(used)
+
+    vertices = np.flatnonzero(child == removed)
     others = used[used != removed]
-    for v in rng.permutation(np.flatnonzero(child == removed)):
-        neighbour_colors = child[np.nonzero(m_g[v])[0]]
-        clashes = np.array([np.count_nonzero(neighbour_colors == c) for c in others])
-        child[v] = rng.choice(others[clashes == clashes.min()])
+
+    costs = []
+
+    for color in others:
+        conflicts = sum(np.count_nonzero(m_g[v] & (child == color)) for v in vertices)
+
+        costs.append(conflicts)
+
+    costs = np.asarray(costs)
+
+    best_colors = others[costs == costs.min()]
+    target = rng.choice(best_colors)
+
+    child[vertices] = target
+
     return child
 
 
