@@ -84,8 +84,10 @@ Applied to each pair of parents with probability `crossover_rate`; otherwise the
 
 Each child goes through three mutations, in this order:
 
-1. **Random reset:** each gene, with probability `mutation_rate`, gets a different random register (0 included
+1. **Random reset:** each gene, with probability `min(mutation_rate, 1/n)`, gets a different random register (0 included
    when R0 is allowed). This keeps diversity.
+   The cap keeps this at about one gene per child. Without it the damage grows with n while repair (step 3)
+   fixes at most one variable, and no valid allocation was found from about 150 variables up.
 2. **Merge** (probability `merge_mutation_rate`): pick a used register and empty it, moving each of its variables to
    the remaining register used by the fewest of its neighbours. This is how the number of registers goes down.
    Changing one gene at a time almost never empties a register, because the colorings in between are worse.
@@ -129,7 +131,7 @@ the minimum, 1 variable.
 | `stall_generations` | 80 | stop once the best valid allocation has not improved for this many generations |
 | `selection`, `tournament_size` | tournament, 3 | parent selection, see above |
 | `crossover`, `crossover_rate` | uniform, 0.9 | see above |
-| `mutation_rate` | 0.05 | per-gene probability of random reset |
+| `mutation_rate` | 0.05 | per-gene probability of random reset, capped at 1/n |
 | `merge_mutation_rate` | 0.1 | per-child probability of the merge mutation |
 | `conflict_mutation_rate` | 0.5 | per-child probability of conflict repair |
 | `elitism` | 2 | best individuals copied unchanged into the next generation |

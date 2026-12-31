@@ -12,7 +12,7 @@ class GAConfig:
     stall_generations: int = 80
     crossover: str = "uniform"  # "uniform" | "one_point"
     crossover_rate: float = 0.9
-    mutation_rate: float = 0.05  # per gene, random reset
+    mutation_rate: float = 0.05  # per gene, random reset; run_ga caps it at 1/n
     conflict_mutation_rate: float = 0.5  # per child, move one clashing variable
     merge_mutation_rate: float = 0.1  # per child, empty one register
     selection: str = "tournament"  # "tournament" | "fps"
