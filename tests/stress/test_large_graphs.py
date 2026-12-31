@@ -1,9 +1,5 @@
-"""Large graphs, checked against exact answers.
-
-Tests marked xfail reproduce known bugs. They are strict: once a bug is fixed the
-test reports XPASS(strict) as a failure, and its marker should then be removed.
-See the real failures with:  uv run pytest tests/stress --runxfail
-"""
+"""Large graphs, checked against exact answers. The GA once found nothing valid from
+about 150 variables up; benchmarks/baseline.md has the numbers from before the fix."""
 
 from itertools import combinations
 from pathlib import Path
@@ -23,19 +19,6 @@ from graph_coloring_evolutionary_algorithm.operators.mutation import merge_mutat
 
 INPUT5 = Path(__file__).resolve().parents[2] / "docs" / "examples" / "input5.txt"
 SEEDS = (0, 1)
-
-mutation_bug = pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="mutation_rate=0.05 is per gene, so the damage per child grows with n",
-)
-merge_bug = pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="merge_mutation moves the whole register to one target, not vertex by vertex",
-)
-spill_weight_bug = pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="spill term is divided by max_colors, so it is no longer at most gamma",
-)
 
 
 def _solve(ranges, m, seed, allow_spill=False, **config):
@@ -81,7 +64,6 @@ def test_interference_matrix_is_correct_for_500_variables():
 
 # Finding a valid allocation
 
-@mutation_bug
 @pytest.mark.parametrize("seed", SEEDS)
 @pytest.mark.parametrize("dense", [False, True])
 def test_default_settings_solve_200_variables(dense, seed):
@@ -104,7 +86,7 @@ def test_mutation_rate_1_over_n_solves_200_variables(dense, seed):
 
 
 @pytest.mark.parametrize("rate", [
-    pytest.param(None, marks=mutation_bug, id="default"),
+    pytest.param(None, id="default"),
     pytest.param(1 / 80, id="1/n"),
 ])
 def test_complete_graph_of_80(rate):
@@ -116,7 +98,7 @@ def test_complete_graph_of_80(rate):
 
 
 @pytest.mark.parametrize("rate", [
-    pytest.param(None, marks=mutation_bug, id="default"),
+    pytest.param(None, id="default"),
     pytest.param(1 / 200, id="1/n"),
 ])
 def test_r0_mode_gives_a_valid_allocation_for_200_variables(rate):
@@ -131,7 +113,7 @@ def test_r0_mode_gives_a_valid_allocation_for_200_variables(rate):
 # Using few registers
 
 @pytest.mark.parametrize("rate", [
-    pytest.param(None, marks=mutation_bug, id="default"),
+    pytest.param(None, id="default"),
     pytest.param(1 / 100, id="1/n"),
 ])
 @pytest.mark.parametrize("seed", SEEDS)
@@ -145,7 +127,6 @@ def test_input5_uses_two_registers(seed, rate):
     assert result.registers_used == 2
 
 
-@mutation_bug
 def test_many_spare_registers_are_not_wasted():
     ranges = graphs.random_ranges(100, 100)
 
@@ -157,7 +138,6 @@ def test_many_spare_registers_are_not_wasted():
 
 # Causes, one operator at a time
 
-@mutation_bug
 def test_children_of_a_valid_coloring_stay_close_to_valid(monkeypatch):
     """Start the whole population at a valid coloring and look one generation on."""
     ranges = graphs.random_ranges(400, 100)
@@ -172,7 +152,6 @@ def test_children_of_a_valid_coloring_stay_close_to_valid(monkeypatch):
     assert mean_conflicts < 2
 
 
-@merge_bug
 @pytest.mark.parametrize("seed", range(5))
 def test_merge_moves_each_variable_to_its_own_best_register(seed):
     # V1 and V2 share R1. V1 clashes only with R2 (V3) and V2 only with R3 (V4),
@@ -190,7 +169,6 @@ def test_merge_moves_each_variable_to_its_own_best_register(seed):
     assert evaluator._of1(child) == 0
 
 
-@spill_weight_bug
 def test_one_conflict_costs_more_than_any_number_of_spills():
     """Promised in config.py and docs/design.md for alpha > beta + gamma."""
     n, m, config = 100, 5, GAConfig()
