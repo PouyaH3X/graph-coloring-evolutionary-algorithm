@@ -16,7 +16,10 @@ from graph_coloring_evolutionary_algorithm.config import GAConfig
 from graph_coloring_evolutionary_algorithm.io.input_file import Problem, read_problem
 
 _RANGE = re.compile(r"^\s*(\d+)\s*\.\.\s*(\d+)\s*$")
-_CHOICES = {"crossover": ["uniform", "one_point"], "selection": ["tournament", "fps"]}
+_CHOICES = {
+    "crossover": ["uniform", "one_point", "gpx"],
+    "selection": ["tournament", "fps"],
+}
 _EXAMPLES = Path("docs/examples")
 
 
@@ -36,9 +39,13 @@ def run_interactive(
             problem = _ask_problem(ask, console)
             registers = ask.int_list(
                 "Registers m (comma-separate to try several)",
-                default=", ".join(map(str, problem.registers)) if problem.registers else None,
+                default=", ".join(map(str, problem.registers))
+                if problem.registers
+                else None,
             )
-            spill = ask.confirm("If a value of m fails, retry with register R0 (spill)?", True)
+            spill = ask.confirm(
+                "If a value of m fails, retry with register R0 (spill)?", True
+            )
             if ask.confirm("Change the GA settings?", False):
                 config = _ask_config(ask, config)
             plot_dir = None
@@ -46,12 +53,19 @@ def run_interactive(
                 plot_dir = ask.text("  Folder", "outputs")
 
             console.print()
-            solve_and_report(problem, registers, config, spill=spill, plot_dir=plot_dir,
-                             pretty=True, console=console)
+            solve_and_report(
+                problem,
+                registers,
+                config,
+                spill=spill,
+                plot_dir=plot_dir,
+                pretty=True,
+                console=console,
+            )
             if not ask.confirm("\nSolve another problem?", False):
                 return 0
             console.print(Rule())
-    except (KeyboardInterrupt, EOFError):
+    except KeyboardInterrupt, EOFError:
         console.print("\n[dim]Bye.[/]")
         return 0
 
@@ -66,11 +80,14 @@ def _ask_problem(ask: _Asker, console: Console) -> Problem:
         if answer.lower() in ("type", "t"):
             return None  # typed in below
         if answer.lower() == "file":  # older wording of this prompt
-            raise ValueError("enter the path of the file, e.g. docs/examples/input1.txt")
+            raise ValueError(
+                "enter the path of the file, e.g. docs/examples/input1.txt"
+            )
         return read_problem(answer)
 
     problem = ask.until_valid(
-        "Input file (or [bold]type[/] to enter the problem by hand)", load,
+        "Input file (or [bold]type[/] to enter the problem by hand)",
+        load,
         str(samples[0]) if samples else None,
     )
     if problem is not None:
@@ -78,9 +95,13 @@ def _ask_problem(ask: _Asker, console: Console) -> Problem:
 
     lines = ask.int("Number of code lines L", minimum=2)
     n = ask.int("Number of variables n", minimum=1)
-    console.print(f"[dim]Live range of each variable as F..E, with 1 <= F < E <= {lines}[/]")
-    ranges = [ask.until_valid(f"  V{i}", lambda text: _parse_range(text, lines))
-              for i in range(1, n + 1)]
+    console.print(
+        f"[dim]Live range of each variable as F..E, with 1 <= F < E <= {lines}[/]"
+    )
+    ranges = [
+        ask.until_valid(f"  V{i}", lambda text: _parse_range(text, lines))
+        for i in range(1, n + 1)
+    ]
     return Problem(lines, ranges, [])  # m is asked next
 
 
@@ -103,10 +124,16 @@ def _ask_config(ask: _Asker, config: GAConfig) -> GAConfig:
             if field.name in _CHOICES:
                 values[field.name] = ask.choice(label, _CHOICES[field.name], current)
             elif field.name == "seed":
-                seed = ask.text(label + " (empty = random)", "" if current is None else str(current))
-                values[field.name] = int(seed) if seed.strip().lstrip("-").isdigit() else None
+                seed = ask.text(
+                    label + " (empty = random)", "" if current is None else str(current)
+                )
+                values[field.name] = (
+                    int(seed) if seed.strip().lstrip("-").isdigit() else None
+                )
             else:
-                values[field.name] = ask.until_valid(label, _number(type(current)), str(current))
+                values[field.name] = ask.until_valid(
+                    label, _number(type(current)), str(current)
+                )
         try:
             return GAConfig(**values)
         except ValueError as e:
@@ -151,13 +178,22 @@ class _Asker:
         return Prompt.ask(label, console=self.console, stream=self.stream, **kwargs)
 
     def choice(self, label: str, choices: list[str], default: str) -> str:
-        return Prompt.ask(label, console=self.console, stream=self.stream,
-                          choices=choices, default=default)
+        return Prompt.ask(
+            label,
+            console=self.console,
+            stream=self.stream,
+            choices=choices,
+            default=default,
+        )
 
     def confirm(self, label: str, default: bool) -> bool:
-        return Confirm.ask(label, console=self.console, stream=self.stream, default=default)
+        return Confirm.ask(
+            label, console=self.console, stream=self.stream, default=default
+        )
 
-    def until_valid(self, label: str, convert: Callable[[str], object], default: str | None = None):
+    def until_valid(
+        self, label: str, convert: Callable[[str], object], default: str | None = None
+    ):
         while True:
             answer = self.text(label, default)
             try:

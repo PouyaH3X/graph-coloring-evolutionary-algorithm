@@ -9,6 +9,7 @@ class Evalute_Fitness:
     def __init__(
         self,
         m_g: np.ndarray,
+        max_colors: int,
         nodes: int,
         alpha: float,
         beta: float,
@@ -16,8 +17,9 @@ class Evalute_Fitness:
         normalize_conflicts: bool = True,
     ) -> None:
         self.m_g = np.asarray(m_g)
+        self.max_colors = max_colors
         self.nodes = nodes
-        self.max_edges = (nodes*(nodes-1))/2
+        self.max_edges = (nodes * (nodes - 1)) / 2
         self.alpha = alpha
         self.beta = beta
         self.gamma = gamma
@@ -53,10 +55,12 @@ class Evalute_Fitness:
             # No edges and nothing to normalise: one color, no conflicts.
             return self.gamma * self._of3(ch)
         conflicts = self._of1(ch)
-        OF1 = self.alpha * (conflicts/self.max_edges if self.normalize_conflicts else conflicts)
-        OF2 = self.beta * ((max(self._of2(ch), 1) - 1)/(self.nodes-1))
-        OF3 = self.gamma * (self._of3(ch)/self.nodes)
-        return OF1+OF2+OF3
+        OF1 = self.alpha * (
+            conflicts / self.max_edges if self.normalize_conflicts else conflicts
+        )
+        OF2 = self.beta * ((max(self._of2(ch), 1) - 1) / (self.nodes - 1))
+        OF3 = self.gamma * (self._of3(ch) / self.max_colors)
+        return OF1 + OF2 + OF3
 
     def fitness(self, ch) -> float:
         fitness = 1 / (self.objective(ch) + 1)

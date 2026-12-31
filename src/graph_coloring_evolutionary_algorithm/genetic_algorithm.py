@@ -40,11 +40,18 @@ def run_ga(
     rng = rng if rng is not None else np.random.default_rng(config.seed)
     min_color = 0 if allow_spill else 1
     evaluator = Evalute_Fitness(
-        m_g, n, config.alpha, config.beta, config.gamma if allow_spill else 0.0,
+        m_g=m_g,
+        max_colors=m,
+        nodes=n,
+        alpha=config.alpha,
+        beta=config.beta,
+        gamma=config.gamma if allow_spill else 0.0,
         normalize_conflicts=False,
     )
     select = SELECTIONS[config.selection]
-    select_kwargs = {"size": config.tournament_size} if config.selection == "tournament" else {}
+    select_kwargs = (
+        {"size": config.tournament_size} if config.selection == "tournament" else {}
+    )
     crossover = CROSSOVERS[config.crossover]
 
     population = init_population(config.population_size, n, m, rng, min_color)
@@ -77,7 +84,16 @@ def run_ga(
             break
 
         population = _next_generation(
-            population, fitnesses, m_g, m, min_color, config, select, select_kwargs, crossover, rng
+            population,
+            fitnesses,
+            m_g,
+            m,
+            min_color,
+            config,
+            select,
+            select_kwargs,
+            crossover,
+            rng,
         )
 
     chosen = best_valid if best_valid is not None else best_any
@@ -91,7 +107,18 @@ def run_ga(
     )
 
 
-def _next_generation(population, fitnesses, m_g, m, min_color, config, select, select_kwargs, crossover, rng):
+def _next_generation(
+    population,
+    fitnesses,
+    m_g,
+    m,
+    min_color,
+    config,
+    select,
+    select_kwargs,
+    crossover,
+    rng,
+):
     size = config.population_size
     elite_idx = np.argsort(fitnesses)[::-1][: config.elitism]
     next_pop = [population[i].copy() for i in elite_idx]
@@ -100,13 +127,26 @@ def _next_generation(population, fitnesses, m_g, m, min_color, config, select, s
     parents = select(fitnesses, n_children + n_children % 2, rng, **select_kwargs)
     for a, b in zip(parents[0::2], parents[1::2]):
         if rng.random() < config.crossover_rate:
-            children = crossover(population[a], population[b], rng)
+            if config.crossover == "gpx":
+                children = crossover(
+                    population[a],
+                    population[b],
+                    rng,
+                    m_g=m_g,
+                    allow_spill=(min_color == 0),
+                )
+
+            else:
+                children = crossover(population[a], population[b], rng)
+
         else:
             children = (population[a].copy(), population[b].copy())
         for child in children:
             if len(next_pop) == size:
                 break
-            child = random_reset_mutation(child, config.mutation_rate, min_color, m, rng)
+            child = random_reset_mutation(
+                child, config.mutation_rate, min_color, m, rng
+            )
             if rng.random() < config.merge_mutation_rate:
                 child = merge_mutation(child, m_g, rng)
             if rng.random() < config.conflict_mutation_rate:
