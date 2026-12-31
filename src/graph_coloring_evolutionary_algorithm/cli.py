@@ -14,7 +14,10 @@ from graph_coloring_evolutionary_algorithm.io.solution import format_result, to_
 from graph_coloring_evolutionary_algorithm.results import AllocationResult
 
 _DEFAULTS = GAConfig()
-_CHOICES = {"crossover": ["uniform", "one_point"], "selection": ["tournament", "fps"]}
+_CHOICES = {
+    "crossover": ["uniform", "one_point", "gpx"],
+    "selection": ["tournament", "fps"],
+}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -22,28 +25,49 @@ def build_parser() -> argparse.ArgumentParser:
         prog="graph-coloring",
         description="Register allocation as graph coloring, solved with a genetic algorithm.",
     )
-    p.add_argument("input", nargs="?",
-                   help="problem file (L, n, V1..Vn live ranges, m); "
-                        "leave out to enter the problem interactively")
-    p.add_argument("--m", action="append", metavar="M",
-                   help="register count(s) overriding the file; repeat or comma-separate")
-    p.add_argument("--spill", action="store_true",
-                   help="when the answer is No, also run with R0 for spilled variables (Extra 2)")
+    p.add_argument(
+        "input",
+        nargs="?",
+        help="problem file (L, n, V1..Vn live ranges, m); "
+        "leave out to enter the problem interactively",
+    )
+    p.add_argument(
+        "--m",
+        action="append",
+        metavar="M",
+        help="register count(s) overriding the file; repeat or comma-separate",
+    )
+    p.add_argument(
+        "--spill",
+        action="store_true",
+        help="when the answer is No, also run with R0 for spilled variables (Extra 2)",
+    )
     p.add_argument("--json", action="store_true", help="print JSON instead of text")
-    p.add_argument("--plain", action="store_true",
-                   help="plain text even in a terminal (colored tables are used only when "
-                        "printing to a terminal)")
+    p.add_argument(
+        "--plain",
+        action="store_true",
+        help="plain text even in a terminal (colored tables are used only when "
+        "printing to a terminal)",
+    )
     p.add_argument("--plot", metavar="DIR", help="save figures (Extra 1) in DIR")
     for f in dataclasses.fields(GAConfig):
         opt = "--" + f.name.replace("_", "-")
         default = getattr(_DEFAULTS, f.name)
         if f.name in _CHOICES:
-            p.add_argument(opt, choices=_CHOICES[f.name], default=default,
-                           help=f"(default: {default})")
+            p.add_argument(
+                opt,
+                choices=_CHOICES[f.name],
+                default=default,
+                help=f"(default: {default})",
+            )
         elif f.name == "seed":
-            p.add_argument(opt, type=int, default=default, help="random seed (default: none)")
+            p.add_argument(
+                opt, type=int, default=default, help="random seed (default: none)"
+            )
         else:
-            p.add_argument(opt, type=type(default), default=default, help=f"(default: {default})")
+            p.add_argument(
+                opt, type=type(default), default=default, help=f"(default: {default})"
+            )
     return p
 
 
@@ -65,11 +89,18 @@ def _plot(problem: Problem, m_g, result: AllocationResult, directory: Path) -> N
 
     directory.mkdir(parents=True, exist_ok=True)
     tag = f"m{result.m}" + ("_spill" if result.allow_spill else "")
-    viz.plot_live_ranges(problem.live_ranges, problem.lines, result.chromosome,
-                         directory / f"live_ranges_{tag}.png")
+    viz.plot_live_ranges(
+        problem.live_ranges,
+        problem.lines,
+        result.chromosome,
+        directory / f"live_ranges_{tag}.png",
+    )
     viz.plot_interference_graph(m_g, result.chromosome, directory / f"graph_{tag}.png")
-    viz.plot_convergence(result.history, directory / f"convergence_{tag}.png",
-                         title=f"m = {result.m}" + (" (spill)" if result.allow_spill else ""))
+    viz.plot_convergence(
+        result.history,
+        directory / f"convergence_{tag}.png",
+        title=f"m = {result.m}" + (" (spill)" if result.allow_spill else ""),
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -80,15 +111,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if e.code in (0, None) else 2
 
     try:
-        config = GAConfig(**{f.name: getattr(args, f.name) for f in dataclasses.fields(GAConfig)})
+        config = GAConfig(
+            **{f.name: getattr(args, f.name) for f in dataclasses.fields(GAConfig)}
+        )
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 
     if args.input is None:
         if not sys.stdin.isatty():
-            print("error: no input file given (run in a terminal for interactive mode)",
-                  file=sys.stderr)
+            print(
+                "error: no input file given (run in a terminal for interactive mode)",
+                file=sys.stderr,
+            )
             return 2
         from graph_coloring_evolutionary_algorithm.interactive import run_interactive
 
@@ -103,8 +138,13 @@ def main(argv: list[str] | None = None) -> int:
 
     pretty = not args.json and not args.plain and sys.stdout.isatty()
     return solve_and_report(
-        problem, registers, config, spill=args.spill, plot_dir=args.plot,
-        as_json=args.json, pretty=pretty,
+        problem,
+        registers,
+        config,
+        spill=args.spill,
+        plot_dir=args.plot,
+        as_json=args.json,
+        pretty=pretty,
     )
 
 
@@ -135,7 +175,9 @@ def solve_and_report(
             return run_ga(m_g, m, config, allow_spill=allow_spill)
         label = f"m = {m}" + (" with R0" if allow_spill else "")
         with fancy.ga_progress(console, label, config.generations) as on_generation:
-            result = run_ga(m_g, m, config, allow_spill=allow_spill, on_generation=on_generation)
+            result = run_ga(
+                m_g, m, config, allow_spill=allow_spill, on_generation=on_generation
+            )
         console.print(fancy.render_result(result, problem))
         return result
 

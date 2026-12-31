@@ -10,12 +10,12 @@ class GAConfig:
     generations: int = 300
     # stop early when the best valid allocation has not improved for this many generations
     stall_generations: int = 80
-    crossover: str = "uniform"           # "uniform" | "one_point"
+    crossover: str = "uniform"  # "uniform" | "one_point"
     crossover_rate: float = 0.9
-    mutation_rate: float = 0.05          # per gene, random reset
+    mutation_rate: float = 0.05  # per gene, random reset
     conflict_mutation_rate: float = 0.5  # per child, move one clashing variable
-    merge_mutation_rate: float = 0.1     # per child, empty one register
-    selection: str = "tournament"        # "tournament" | "fps"
+    merge_mutation_rate: float = 0.1  # per child, empty one register
+    selection: str = "tournament"  # "tournament" | "fps"
     tournament_size: int = 3
     elitism: int = 2
     # objective = alpha*conflicts + beta*(registers-1)/(n-1) + gamma*spilled/n
@@ -34,12 +34,17 @@ class GAConfig:
             raise ValueError("stall_generations must be >= 1")
         if not 0 <= self.elitism < self.population_size:
             raise ValueError("elitism must be in 0..population_size-1")
-        for name in ("crossover_rate", "mutation_rate", "conflict_mutation_rate", "merge_mutation_rate"):
+        for name in (
+            "crossover_rate",
+            "mutation_rate",
+            "conflict_mutation_rate",
+            "merge_mutation_rate",
+        ):
             if not 0.0 <= getattr(self, name) <= 1.0:
                 raise ValueError(f"{name} must be in [0, 1]")
         if self.tournament_size < 1:
             raise ValueError("tournament_size must be >= 1")
-        if self.crossover not in ("uniform", "one_point"):
+        if self.crossover not in ("uniform", "one_point", "gpx"):
             raise ValueError(f"unknown crossover {self.crossover!r}")
         if self.selection not in ("tournament", "fps"):
             raise ValueError(f"unknown selection {self.selection!r}")

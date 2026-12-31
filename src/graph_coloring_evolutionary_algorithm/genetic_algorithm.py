@@ -127,7 +127,18 @@ def _next_generation(
     parents = select(fitnesses, n_children + n_children % 2, rng, **select_kwargs)
     for a, b in zip(parents[0::2], parents[1::2]):
         if rng.random() < config.crossover_rate:
-            children = crossover(population[a], population[b], rng)
+            if config.crossover == "gpx":
+                children = crossover(
+                    population[a],
+                    population[b],
+                    rng,
+                    m_g=m_g,
+                    allow_spill=(min_color == 0),
+                )
+
+            else:
+                children = crossover(population[a], population[b], rng)
+
         else:
             children = (population[a].copy(), population[b].copy())
         for child in children:
