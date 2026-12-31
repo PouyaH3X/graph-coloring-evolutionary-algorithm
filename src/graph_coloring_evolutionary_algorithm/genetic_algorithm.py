@@ -120,6 +120,9 @@ def _next_generation(
     rng,
 ):
     size = config.population_size
+    # At most one reset per child on average: a fixed per-gene rate adds more conflicts
+    # on a large graph than the single repair per child can remove.
+    mutation_rate = min(config.mutation_rate, 1 / len(m_g))
     elite_idx = np.argsort(fitnesses)[::-1][: config.elitism]
     next_pop = [population[i].copy() for i in elite_idx]
 
@@ -145,7 +148,7 @@ def _next_generation(
             if len(next_pop) == size:
                 break
             child = random_reset_mutation(
-                child, config.mutation_rate, min_color, m, rng
+                child, mutation_rate, min_color, m, rng
             )
             if rng.random() < config.merge_mutation_rate:
                 child = merge_mutation(child, m_g, rng)

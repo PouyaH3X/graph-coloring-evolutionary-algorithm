@@ -48,22 +48,12 @@ def merge_mutation(ch, m_g: np.ndarray, rng: np.random.Generator) -> np.ndarray:
 
     removed = rng.choice(used)
 
-    vertices = np.flatnonzero(child == removed)
     others = used[used != removed]
 
-    costs = []
-
-    for color in others:
-        conflicts = sum(np.count_nonzero(m_g[v] & (child == color)) for v in vertices)
-
-        costs.append(conflicts)
-
-    costs = np.asarray(costs)
-
-    best_colors = others[costs == costs.min()]
-    target = rng.choice(best_colors)
-
-    child[vertices] = target
+    for v in rng.permutation(np.flatnonzero(child == removed)):
+        neighbour_colors = child[np.nonzero(m_g[v])[0]]
+        clashes = np.array([np.count_nonzero(neighbour_colors == c) for c in others])
+        child[v] = rng.choice(others[clashes == clashes.min()])
 
     return child
 
