@@ -59,7 +59,7 @@ class Evalute_Fitness:
             conflicts / self.max_edges if self.normalize_conflicts else conflicts
         )
         OF2 = self.beta * ((max(self._of2(ch), 1) - 1) / (self.nodes - 1))
-        OF3 = self.gamma * (self._of3(ch) / self.max_colors)
+        OF3 = self.gamma * (self._of3(ch) / self.nodes)
         return OF1 + OF2 + OF3
 
     def fitness(self, ch) -> float:
